@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../store';
 import { BrandStatus, Brand } from '../types';
-import { Search, Plus, ExternalLink, Mail, Edit, Trash2 } from 'lucide-react';
+import { Search, Plus, ExternalLink, Mail, Edit, Trash2, User } from 'lucide-react';
 
 const BrandCRM = () => {
   const { brands, addBrand, updateBrand, deleteBrand } = useApp();
@@ -15,7 +15,12 @@ const BrandCRM = () => {
     industry: '',
     email: '',
     website: '',
-    status: BrandStatus.PROSPECT
+    status: BrandStatus.PROSPECT,
+    pointOfContact: {
+      name: '',
+      role: '',
+      email: ''
+    }
   });
 
   const filteredBrands = brands.filter(b => 
@@ -34,7 +39,12 @@ const BrandCRM = () => {
         industry: '',
         email: '',
         website: '',
-        status: BrandStatus.PROSPECT
+        status: BrandStatus.PROSPECT,
+        pointOfContact: {
+          name: '',
+          role: '',
+          email: ''
+        }
       });
     }
     setIsModalOpen(true);
@@ -90,7 +100,8 @@ const BrandCRM = () => {
               <tr>
                 <th className="px-6 py-4 font-semibold text-gray-700">Brand Name</th>
                 <th className="px-6 py-4 font-semibold text-gray-700">Industry</th>
-                <th className="px-6 py-4 font-semibold text-gray-700">Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700">Main Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700">Point of Contact</th>
                 <th className="px-6 py-4 font-semibold text-gray-700">Status</th>
                 <th className="px-6 py-4 font-semibold text-gray-700 text-right">Actions</th>
               </tr>
@@ -111,6 +122,20 @@ const BrandCRM = () => {
                       {brand.email}
                     </div>
                   </td>
+                  <td className="px-6 py-4 text-gray-600">
+                    {brand.pointOfContact?.name ? (
+                        <div className="flex flex-col">
+                            <div className="flex items-center font-medium text-gray-900">
+                                <User className="w-3 h-3 mr-1.5 text-gray-400" />
+                                {brand.pointOfContact.name}
+                            </div>
+                            <span className="text-xs text-gray-500 ml-5">{brand.pointOfContact.role}</span>
+                            <span className="text-xs text-gray-400 ml-5">{brand.pointOfContact.email}</span>
+                        </div>
+                    ) : (
+                        <span className="text-gray-400 italic">No specific contact</span>
+                    )}
+                  </td>
                   <td className="px-6 py-4">
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(brand.status)}`}>
                       {brand.status}
@@ -130,7 +155,7 @@ const BrandCRM = () => {
               ))}
               {filteredBrands.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
                     No brands found matching your search.
                   </td>
                 </tr>
@@ -143,51 +168,106 @@ const BrandCRM = () => {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden my-8 max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 sticky top-0 z-10">
               <h3 className="text-lg font-bold text-gray-900">{editingBrand ? 'Edit Brand' : 'Add New Brand'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
                 <Plus className="w-6 h-6 transform rotate-45" />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Brand Name</label>
-                <input 
-                  required
-                  type="text" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                />
+            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+              
+              <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">Company Info</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Brand Name</label>
+                        <input 
+                        required
+                        type="text" 
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        value={formData.name}
+                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+                        <input 
+                        type="text" 
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        value={formData.industry}
+                        onChange={(e) => setFormData({...formData, industry: e.target.value})}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">General Email</label>
+                        <input 
+                        type="email" 
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        value={formData.email}
+                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                        <input 
+                        type="text" 
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        value={formData.website}
+                        onChange={(e) => setFormData({...formData, website: e.target.value})}
+                        />
+                    </div>
+                  </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
-                <input 
-                  type="text" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                  value={formData.industry}
-                  onChange={(e) => setFormData({...formData, industry: e.target.value})}
-                />
+
+               <div className="space-y-4 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                  <h4 className="text-sm font-semibold text-indigo-900 uppercase tracking-wider border-b border-indigo-200 pb-2 flex items-center">
+                    <User className="w-4 h-4 mr-2" />
+                    Point of Contact
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-indigo-900 mb-1">Contact Name</label>
+                        <input 
+                        type="text" 
+                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        placeholder="e.g. Sarah Jones"
+                        value={formData.pointOfContact?.name || ''}
+                        onChange={(e) => setFormData({
+                            ...formData, 
+                            pointOfContact: { ...formData.pointOfContact!, name: e.target.value }
+                        })}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-indigo-900 mb-1">Role / Title</label>
+                        <input 
+                        type="text" 
+                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        placeholder="e.g. Marketing Manager"
+                        value={formData.pointOfContact?.role || ''}
+                        onChange={(e) => setFormData({
+                            ...formData, 
+                            pointOfContact: { ...formData.pointOfContact!, role: e.target.value }
+                        })}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-indigo-900 mb-1">Direct Email</label>
+                        <input 
+                        type="email" 
+                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        placeholder="sarah@brand.com"
+                        value={formData.pointOfContact?.email || ''}
+                        onChange={(e) => setFormData({
+                            ...formData, 
+                            pointOfContact: { ...formData.pointOfContact!, email: e.target.value }
+                        })}
+                        />
+                    </div>
+                  </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input 
-                  type="email" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                  value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
-                <input 
-                  type="text" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                  value={formData.website}
-                  onChange={(e) => setFormData({...formData, website: e.target.value})}
-                />
-              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
                 <select 
@@ -200,6 +280,7 @@ const BrandCRM = () => {
                   ))}
                 </select>
               </div>
+
               <div className="pt-4 flex gap-3">
                 <button 
                   type="button" 

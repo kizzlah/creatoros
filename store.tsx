@@ -4,9 +4,40 @@ import { AppState, Brand, Deal, Project, Template, BrandStatus, DealStatus, Prod
 // Initial Mock Data
 const INITIAL_STATE: AppState = {
   brands: [
-    { id: 'b1', name: 'GlowCosmetics', industry: 'Beauty', email: 'pr@glow.com', website: 'glow.com', status: BrandStatus.ACTIVE },
-    { id: 'b2', name: 'TechNova', industry: 'Tech', email: 'partners@technova.io', website: 'technova.io', status: BrandStatus.PROSPECT },
-    { id: 'b3', name: 'FitLife', industry: 'Fitness', email: 'hello@fitlife.co', website: 'fitlife.co', status: BrandStatus.WARM_LEAD },
+    { 
+        id: 'b1', 
+        name: 'GlowCosmetics', 
+        industry: 'Beauty', 
+        email: 'pr@glow.com', 
+        website: 'glow.com', 
+        status: BrandStatus.ACTIVE,
+        pointOfContact: {
+            name: 'Sarah Mitchell',
+            role: 'PR Director',
+            email: 'sarah@glow.com'
+        }
+    },
+    { 
+        id: 'b2', 
+        name: 'TechNova', 
+        industry: 'Tech', 
+        email: 'partners@technova.io', 
+        website: 'technova.io', 
+        status: BrandStatus.PROSPECT,
+        pointOfContact: {
+            name: 'James Wu',
+            role: 'Partnerships Lead',
+            email: 'james.wu@technova.io'
+        }
+    },
+    { 
+        id: 'b3', 
+        name: 'FitLife', 
+        industry: 'Fitness', 
+        email: 'hello@fitlife.co', 
+        website: 'fitlife.co', 
+        status: BrandStatus.WARM_LEAD 
+    },
   ],
   deals: [
     { id: 'd1', brandId: 'b1', status: DealStatus.SIGNED, rate: 500, currency: 'USD', deliverables: [DeliverableType.TIKTOK, DeliverableType.REEL], followUpDate: '2023-11-15', createdAt: '2023-10-01' },

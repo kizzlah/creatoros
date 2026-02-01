@@ -8,7 +8,8 @@ import {
   BookOpen,
   Menu,
   X,
-  Palette
+  Palette,
+  DollarSign
 } from 'lucide-react';
 import { AppProvider } from './store';
 import Dashboard from './components/Dashboard';
@@ -18,6 +19,7 @@ import ProductionPipeline from './components/ProductionPipeline';
 import CalendarView from './components/CalendarView';
 import ResourceLibrary from './components/ResourceLibrary';
 import CreativeStudio from './components/CreativeStudio';
+import Financials from './components/Financials';
 import { ViewState } from './types';
 
 const AppContent = () => {
@@ -77,6 +79,7 @@ const AppContent = () => {
             <NavItem view="brands" icon={Users} label="Brand CRM" />
             <NavItem view="deals" icon={Briefcase} label="Pitch Tracker" />
             <NavItem view="production" icon={Video} label="Production" />
+            <NavItem view="financials" icon={DollarSign} label="Financials" />
             <NavItem view="calendar" icon={CalendarIcon} label="Calendar" />
             <NavItem view="resources" icon={BookOpen} label="Resources" />
             <NavItem view="studio" icon={Palette} label="Creative Studio" />
@@ -110,6 +113,7 @@ const AppContent = () => {
             {currentView === 'brands' && <BrandCRM />}
             {currentView === 'deals' && <DealsTracker />}
             {currentView === 'production' && <ProductionPipeline />}
+            {currentView === 'financials' && <Financials />}
             {currentView === 'calendar' && <CalendarView />}
             {currentView === 'resources' && <ResourceLibrary />}
             {currentView === 'studio' && <CreativeStudio />}

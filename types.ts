@@ -35,6 +35,11 @@ export interface Brand {
   email: string;
   website: string;
   status: BrandStatus;
+  pointOfContact?: {
+    name: string;
+    role: string;
+    email: string;
+  };
 }
 
 export interface Deal {
@@ -73,4 +78,4 @@ export interface AppState {
   templates: Template[];
 }
 
-export type ViewState = 'dashboard' | 'brands' | 'deals' | 'production' | 'calendar' | 'resources' | 'studio';
+export type ViewState = 'dashboard' | 'brands' | 'deals' | 'production' | 'calendar' | 'resources' | 'studio' | 'financials';
