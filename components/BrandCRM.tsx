@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { useApp } from '../store';
+import { BrandStatus, Brand } from '../types';
+import { Search, Plus, ExternalLink, Mail, Edit, Trash2 } from 'lucide-react';
+
+const BrandCRM = () => {
+  const { brands, addBrand, updateBrand, deleteBrand } = useApp();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
+
+  // Form State
+  const [formData, setFormData] = useState<Partial<Brand>>({
+    name: '',
+    industry: '',
+    email: '',
+    website: '',
+    status: BrandStatus.PROSPECT
+  });
+
+  const filteredBrands = brands.filter(b => 
+    b.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    b.industry.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleOpenModal = (brand?: Brand) => {
+    if (brand) {
+      setEditingBrand(brand);
+      setFormData(brand);
+    } else {
+      setEditingBrand(null);
+      setFormData({
+        name: '',
+        industry: '',
+        email: '',
+        website: '',
+        status: BrandStatus.PROSPECT
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingBrand) {
+      updateBrand(editingBrand.id, formData);
+    } else {
+      addBrand(formData as Omit<Brand, 'id'>);
+    }
+    setIsModalOpen(false);
+  };
+
+  const getStatusColor = (status: BrandStatus) => {
+    switch (status) {
+      case BrandStatus.ACTIVE: return 'bg-green-100 text-green-800';
+      case BrandStatus.WARM_LEAD: return 'bg-amber-100 text-amber-800';
+      case BrandStatus.PAST_PARTNER: return 'bg-gray-100 text-gray-800';
+      default: return 'bg-blue-100 text-blue-800';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h2 className="text-2xl font-bold text-gray-900">Brand CRM</h2>
+        <button 
+          onClick={() => handleOpenModal()}
+          className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Brand
+        </button>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+        <input 
+          type="text" 
+          placeholder="Search brands by name or industry..." 
+          className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="px-6 py-4 font-semibold text-gray-700">Brand Name</th>
+                <th className="px-6 py-4 font-semibold text-gray-700">Industry</th>
+                <th className="px-6 py-4 font-semibold text-gray-700">Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700">Status</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filteredBrands.map(brand => (
+                <tr key={brand.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4">
+                    <div className="font-medium text-gray-900">{brand.name}</div>
+                    <a href={`https://${brand.website}`} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 hover:underline flex items-center mt-1">
+                      {brand.website} <ExternalLink className="w-3 h-3 ml-1" />
+                    </a>
+                  </td>
+                  <td className="px-6 py-4 text-gray-600">{brand.industry}</td>
+                  <td className="px-6 py-4 text-gray-600">
+                    <div className="flex items-center">
+                      <Mail className="w-4 h-4 mr-2 text-gray-400" />
+                      {brand.email}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(brand.status)}`}>
+                      {brand.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => handleOpenModal(brand)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => deleteBrand(brand.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-full">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredBrands.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                    No brands found matching your search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="text-lg font-bold text-gray-900">{editingBrand ? 'Edit Brand' : 'Add New Brand'}</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
+                <Plus className="w-6 h-6 transform rotate-45" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Brand Name</label>
+                <input 
+                  required
+                  type="text" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+                <input 
+                  type="text" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  value={formData.industry}
+                  onChange={(e) => setFormData({...formData, industry: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input 
+                  type="email" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                <input 
+                  type="text" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  value={formData.website}
+                  onChange={(e) => setFormData({...formData, website: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  value={formData.status}
+                  onChange={(e) => setFormData({...formData, status: e.target.value as BrandStatus})}
+                >
+                  {Object.values(BrandStatus).map(status => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="pt-4 flex gap-3">
+                <button 
+                  type="button" 
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                >
+                  Save Brand
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BrandCRM;
