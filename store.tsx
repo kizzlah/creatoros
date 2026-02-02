@@ -1,3 +1,4 @@
+// ... imports
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AppState, Brand, Deal, Project, Template, BrandStatus, DealStatus, ProductionStage, DeliverableType } from './types';
 
@@ -54,6 +55,9 @@ const INITIAL_STATE: AppState = {
 };
 
 interface AppContextType extends AppState {
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+  // ... existing methods
   addBrand: (brand: Omit<Brand, 'id'>) => void;
   updateBrand: (id: string, updates: Partial<Brand>) => void;
   deleteBrand: (id: string) => void;
@@ -78,6 +82,30 @@ const generateId = () => {
 };
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    // Theme State
+    const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+        if (typeof window !== 'undefined') {
+            const savedTheme = localStorage.getItem('creator-os-theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        return 'light';
+    });
+
+    useEffect(() => {
+        const root = window.document.documentElement;
+        if (theme === 'dark') {
+            root.classList.add('dark');
+        } else {
+            root.classList.remove('dark');
+        }
+        localStorage.setItem('creator-os-theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    };
+
   const [state, setState] = useState<AppState>(() => {
     try {
       const saved = localStorage.getItem('creator-os-state');
@@ -88,6 +116,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   });
 
+  // ... existing useEffect for state persistence
   useEffect(() => {
     try {
       localStorage.setItem('creator-os-state', JSON.stringify(state));
@@ -96,6 +125,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   }, [state]);
 
+  // ... existing methods (addBrand, etc.)
   const addBrand = (brand: Omit<Brand, 'id'>) => {
     const newBrand: Brand = { ...brand, id: generateId() };
     setState(prev => ({ ...prev, brands: [...prev.brands, newBrand] }));
@@ -177,9 +207,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setState(prev => ({ ...prev, templates: prev.templates.filter(t => t.id !== id) }));
   };
 
+
   return (
     <AppContext.Provider value={{
       ...state,
+      theme, toggleTheme,
       addBrand, updateBrand, deleteBrand,
       addDeal, updateDeal, deleteDeal,
       addProject, updateProject,

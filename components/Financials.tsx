@@ -5,11 +5,11 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { DollarSign } from 'lucide-react';
 
 const StatCard = ({ title, value, subtext, icon: Icon, color }: any) => (
-  <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between">
+  <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-start justify-between transition-colors">
     <div>
-      <p className="text-sm font-medium text-gray-500">{title}</p>
-      <h3 className="text-2xl font-bold text-gray-900 mt-2">{value}</h3>
-      <p className="text-xs text-gray-500 mt-1">{subtext}</p>
+      <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-2">{value}</h3>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{subtext}</p>
     </div>
     <div className={`p-3 rounded-lg ${color}`}>
       <Icon className="w-6 h-6 text-white" />
@@ -51,8 +51,8 @@ const Financials = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">Financial Overview</h1>
-        <div className="text-sm text-gray-500">FY 2024</div>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Financial Overview</h1>
+        <div className="text-sm text-gray-500 dark:text-gray-400">FY 2024</div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -87,31 +87,34 @@ const Financials = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">Revenue Trend</h3>
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm transition-colors">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Revenue Trend</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#f3f4f6' }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#374151" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af' }} />
+                <Tooltip 
+                  cursor={{ fill: '#f3f4f6' }} 
+                  contentStyle={{ backgroundColor: '#1f2937', borderColor: '#374151', color: '#f9fafb' }}
+                />
                 <Bar dataKey="value" fill="#4f46e5" radius={[4, 4, 0, 0]} barSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Recent Transactions</h3>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm transition-colors">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Recent Transactions</h3>
              <div className="space-y-4">
                 {deals.filter(d => d.status === DealStatus.SIGNED || d.status === DealStatus.COMPLETED).slice(0,5).map(deal => (
-                    <div key={deal.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <div key={deal.id} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                         <div>
-                            <p className="font-medium text-sm text-gray-900">Deal #{deal.id.slice(0,4)}</p>
-                            <p className="text-xs text-gray-500">{new Date(deal.createdAt).toLocaleDateString()}</p>
+                            <p className="font-medium text-sm text-gray-900 dark:text-white">Deal #{deal.id.slice(0,4)}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">{new Date(deal.createdAt).toLocaleDateString()}</p>
                         </div>
-                        <span className="font-bold text-emerald-600">+${deal.rate}</span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">+${deal.rate}</span>
                     </div>
                 ))}
                 {deals.filter(d => d.status === DealStatus.SIGNED).length === 0 && (

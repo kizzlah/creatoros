@@ -72,7 +72,7 @@ const BrandCRM = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-2xl font-bold text-gray-900">Brand CRM</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Brand CRM</h2>
         <button 
           onClick={() => handleOpenModal()}
           className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
@@ -87,36 +87,36 @@ const BrandCRM = () => {
         <input 
           type="text" 
           placeholder="Search brands by name or industry..." 
-          className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden transition-colors">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
               <tr>
-                <th className="px-6 py-4 font-semibold text-gray-700">Brand Name</th>
-                <th className="px-6 py-4 font-semibold text-gray-700">Industry</th>
-                <th className="px-6 py-4 font-semibold text-gray-700">Main Contact</th>
-                <th className="px-6 py-4 font-semibold text-gray-700">Point of Contact</th>
-                <th className="px-6 py-4 font-semibold text-gray-700">Status</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 text-right">Actions</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Brand Name</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Industry</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Main Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Point of Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filteredBrands.map(brand => (
-                <tr key={brand.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={brand.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                   <td className="px-6 py-4">
-                    <div className="font-medium text-gray-900">{brand.name}</div>
+                    <div className="font-medium text-gray-900 dark:text-white">{brand.name}</div>
                     <a href={`https://${brand.website}`} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 hover:underline flex items-center mt-1">
                       {brand.website} <ExternalLink className="w-3 h-3 ml-1" />
                     </a>
                   </td>
-                  <td className="px-6 py-4 text-gray-600">{brand.industry}</td>
-                  <td className="px-6 py-4 text-gray-600">
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-300">{brand.industry}</td>
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-300">
                     <div className="flex items-center">
                       <Mail className="w-4 h-4 mr-2 text-gray-400" />
                       {brand.email}
@@ -125,11 +125,11 @@ const BrandCRM = () => {
                   <td className="px-6 py-4 text-gray-600">
                     {brand.pointOfContact?.name ? (
                         <div className="flex flex-col">
-                            <div className="flex items-center font-medium text-gray-900">
+                            <div className="flex items-center font-medium text-gray-900 dark:text-white">
                                 <User className="w-3 h-3 mr-1.5 text-gray-400" />
                                 {brand.pointOfContact.name}
                             </div>
-                            <span className="text-xs text-gray-500 ml-5">{brand.pointOfContact.role}</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 ml-5">{brand.pointOfContact.role}</span>
                             <span className="text-xs text-gray-400 ml-5">{brand.pointOfContact.email}</span>
                         </div>
                     ) : (
@@ -143,7 +143,7 @@ const BrandCRM = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => handleOpenModal(brand)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full">
+                      <button onClick={() => handleOpenModal(brand)} className="p-2 text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 rounded-full transition-colors">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button onClick={() => deleteBrand(brand.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-full">
@@ -155,7 +155,7 @@ const BrandCRM = () => {
               ))}
               {filteredBrands.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     No brands found matching your search.
                   </td>
                 </tr>
@@ -168,9 +168,9 @@ const BrandCRM = () => {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden my-8 max-h-[90vh] overflow-y-auto">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 sticky top-0 z-10">
-              <h3 className="text-lg font-bold text-gray-900">{editingBrand ? 'Edit Brand' : 'Add New Brand'}</h3>
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg overflow-hidden my-8 max-h-[90vh] overflow-y-auto transition-colors">
+            <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50 sticky top-0 z-10">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{editingBrand ? 'Edit Brand' : 'Add New Brand'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
                 <Plus className="w-6 h-6 transform rotate-45" />
               </button>
@@ -178,41 +178,41 @@ const BrandCRM = () => {
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
               
               <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">Company Info</h4>
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-200 uppercase tracking-wider border-b border-gray-100 dark:border-gray-700 pb-2">Company Info</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Brand Name</label>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Brand Name</label>
                         <input 
                         required
                         type="text" 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
                         value={formData.name}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Industry</label>
                         <input 
                         type="text" 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         value={formData.industry}
                         onChange={(e) => setFormData({...formData, industry: e.target.value})}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">General Email</label>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">General Email</label>
                         <input 
                         type="email" 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         value={formData.email}
                         onChange={(e) => setFormData({...formData, email: e.target.value})}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Website</label>
                         <input 
                         type="text" 
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         value={formData.website}
                         onChange={(e) => setFormData({...formData, website: e.target.value})}
                         />
@@ -220,17 +220,17 @@ const BrandCRM = () => {
                   </div>
               </div>
 
-               <div className="space-y-4 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
-                  <h4 className="text-sm font-semibold text-indigo-900 uppercase tracking-wider border-b border-indigo-200 pb-2 flex items-center">
+               <div className="space-y-4 bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
+                  <h4 className="text-sm font-semibold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider border-b border-indigo-200 dark:border-indigo-800 pb-2 flex items-center">
                     <User className="w-4 h-4 mr-2" />
                     Point of Contact
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-indigo-900 mb-1">Contact Name</label>
+                        <label className="block text-sm font-medium text-indigo-900 dark:text-indigo-200 mb-1">Contact Name</label>
                         <input 
                         type="text" 
-                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        className="w-full px-3 py-2 border border-indigo-200 dark:border-indigo-800/50 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         placeholder="e.g. Sarah Jones"
                         value={formData.pointOfContact?.name || ''}
                         onChange={(e) => setFormData({
@@ -240,10 +240,10 @@ const BrandCRM = () => {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-indigo-900 mb-1">Role / Title</label>
+                        <label className="block text-sm font-medium text-indigo-900 dark:text-indigo-200 mb-1">Role / Title</label>
                         <input 
                         type="text" 
-                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        className="w-full px-3 py-2 border border-indigo-200 dark:border-indigo-800/50 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         placeholder="e.g. Marketing Manager"
                         value={formData.pointOfContact?.role || ''}
                         onChange={(e) => setFormData({
@@ -253,10 +253,10 @@ const BrandCRM = () => {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-indigo-900 mb-1">Direct Email</label>
+                        <label className="block text-sm font-medium text-indigo-900 dark:text-indigo-200 mb-1">Direct Email</label>
                         <input 
                         type="email" 
-                        className="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                        className="w-full px-3 py-2 border border-indigo-200 dark:border-indigo-800/50 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         placeholder="sarah@brand.com"
                         value={formData.pointOfContact?.email || ''}
                         onChange={(e) => setFormData({
@@ -269,9 +269,9 @@ const BrandCRM = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
                 <select 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   value={formData.status}
                   onChange={(e) => setFormData({...formData, status: e.target.value as BrandStatus})}
                 >
@@ -285,7 +285,7 @@ const BrandCRM = () => {
                 <button 
                   type="button" 
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   Cancel
                 </button>
