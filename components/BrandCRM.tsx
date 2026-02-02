@@ -62,56 +62,59 @@ const BrandCRM = () => {
 
   const getStatusColor = (status: BrandStatus) => {
     switch (status) {
-      case BrandStatus.ACTIVE: return 'bg-green-100 text-green-800';
-      case BrandStatus.WARM_LEAD: return 'bg-amber-100 text-amber-800';
-      case BrandStatus.PAST_PARTNER: return 'bg-gray-100 text-gray-800';
-      default: return 'bg-blue-100 text-blue-800';
+      case BrandStatus.ACTIVE: return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+      case BrandStatus.WARM_LEAD: return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+      case BrandStatus.PAST_PARTNER: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+      default: return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300';
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Brand CRM</h2>
+    <div className="h-full flex flex-col space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 flex-shrink-0">
+        <div>
+           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Brand CRM</h2>
+           <p className="text-gray-500 dark:text-gray-400 text-sm">Manage relationships and contacts</p>
+        </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
         >
           <Plus className="w-4 h-4 mr-2" />
           Add Brand
         </button>
       </div>
 
-      <div className="relative">
+      <div className="relative flex-shrink-0">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
         <input 
           type="text" 
           placeholder="Search brands by name or industry..." 
-          className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden transition-colors">
-        <div className="overflow-x-auto">
+      <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden flex flex-col">
+        <div className="overflow-auto flex-1">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
               <tr>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Brand Name</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Industry</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Main Contact</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Point of Contact</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
-                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 text-right">Actions</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Brand Name</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Industry</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Main Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Point of Contact</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Status</th>
+                <th className="px-6 py-4 font-semibold text-gray-700 dark:text-gray-300 text-right bg-gray-50 dark:bg-gray-800/95 backdrop-blur">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               {filteredBrands.map(brand => (
-                <tr key={brand.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <tr key={brand.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900 dark:text-white">{brand.name}</div>
-                    <a href={`https://${brand.website}`} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 hover:underline flex items-center mt-1">
+                    <a href={`https://${brand.website}`} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center mt-1">
                       {brand.website} <ExternalLink className="w-3 h-3 ml-1" />
                     </a>
                   </td>
@@ -143,10 +146,10 @@ const BrandCRM = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => handleOpenModal(brand)} className="p-2 text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 rounded-full transition-colors">
+                      <button onClick={() => handleOpenModal(brand)} className="p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 rounded-lg transition-colors">
                         <Edit className="w-4 h-4" />
                       </button>
-                      <button onClick={() => deleteBrand(brand.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-full">
+                      <button onClick={() => deleteBrand(brand.id)} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -155,7 +158,7 @@ const BrandCRM = () => {
               ))}
               {filteredBrands.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                  <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                     No brands found matching your search.
                   </td>
                 </tr>

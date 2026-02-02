@@ -117,8 +117,8 @@ const AppContent = () => {
           </button>
         </header>
 
-        <div className="flex-1 overflow-auto p-4 lg:p-8">
-          <div className="max-w-7xl mx-auto h-full">
+        <div className="flex-1 overflow-hidden">
+          <div className="h-full p-4 lg:p-8">
             {currentView === 'dashboard' && <Dashboard />}
             {currentView === 'brands' && <BrandCRM />}
             {currentView === 'deals' && <DealsTracker />}
