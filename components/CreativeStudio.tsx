@@ -1,4 +1,3 @@
-```javascript
 import React, { useState } from 'react';
 import { GoogleGenAI } from "@google/genai";
 import { Search, Sparkles, Image as ImageIcon, Upload, Loader, ExternalLink, Key, Grid, LayoutTemplate, History, Download, Plus } from 'lucide-react';
@@ -29,18 +28,35 @@ const CreativeStudio = () => {
 
   // Generator State
   const [genPrompt, setGenPrompt] = useState('');
+  const [selectedStyle, setSelectedStyle] = useState<string>('');
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [imageSize, setImageSize] = useState('1K');
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-
+  
   // Edit State
   const [editPrompt, setEditPrompt] = useState('');
   const [sourceImage, setSourceImage] = useState<string | null>(null);
   const [sourceMimeType, setSourceMimeType] = useState<string>('image/png');
   const [editedImage, setEditedImage] = useState<string | null>(null);
 
+  // Gallery State
+  const [recentAssets, setRecentAssets] = useState<{id: string, url: string, type: 'gen' | 'edit', date: string}[]>([
+      { id: 'a1', url: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&auto=format&fit=crop&q=60', type: 'gen', date: '2023-11-10' },
+      { id: 'a2', url: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=800&auto=format&fit=crop&q=60', type: 'gen', date: '2023-11-09' },
+      { id: 'a3', url: 'https://images.unsplash.com/photo-1596462502278-27bfdd403348?w=800&auto=format&fit=crop&q=60', type: 'edit', date: '2023-11-08' },
+  ]);
+
   const ASPECT_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '9:16', '16:9', '21:9'];
   const IMAGE_SIZES = ['1K', '2K', '4K'];
+
+  const addToGallery = (url: string, type: 'gen' | 'edit') => {
+      setRecentAssets(prev => [{
+          id: Math.random().toString(36).substr(2, 9),
+          url,
+          type,
+          date: new Date().toISOString()
+      }, ...prev]);
+  };
 
   const handleResearch = async () => {
     if (!researchQuery.trim()) return;
@@ -77,7 +93,6 @@ const CreativeStudio = () => {
         const hasKey = await (window as any).aistudio.hasSelectedApiKey();
         if (!hasKey) {
           await (window as any).aistudio.openSelectKey();
-          // Assume success after dialog interaction, or retry logic can be added
           return true;
         }
         return true;
@@ -85,7 +100,7 @@ const CreativeStudio = () => {
     } catch (e) {
       console.error("Error checking API key:", e);
     }
-    return true; // Fallback if window.aistudio is not available in dev environment
+    return true; 
   };
 
   const handleGenerate = async () => {
@@ -94,15 +109,18 @@ const CreativeStudio = () => {
     setError(null);
     setGeneratedImage(null);
 
+    const fullPrompt = selectedStyle 
+        ? `${genPrompt}. Style: ${STYLE_PRESETS.find(s => s.id === selectedStyle)?.prompt}` 
+        : genPrompt;
+
     try {
       await checkApiKey();
       
-      // Re-initialize to ensure we pick up the latest key if it was just selected
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const response = await ai.models.generateContent({
         model: 'gemini-3-pro-image-preview',
         contents: {
-          parts: [{ text: genPrompt }],
+          parts: [{ text: fullPrompt }],
         },
         config: {
           imageConfig: {
@@ -117,7 +135,9 @@ const CreativeStudio = () => {
       if (parts) {
         for (const part of parts) {
           if (part.inlineData) {
-            setGeneratedImage(`data:${part.inlineData.mimeType};base64,${part.inlineData.data}`);
+            const dataUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            setGeneratedImage(dataUrl);
+            addToGallery(dataUrl, 'gen');
             foundImage = true;
             break;
           }
@@ -130,7 +150,6 @@ const CreativeStudio = () => {
 
     } catch (e: any) {
       if (e.message?.includes("Requested entity was not found")) {
-        // Reset key selection if invalid
         if ((window as any).aistudio?.openSelectKey) {
             await (window as any).aistudio.openSelectKey();
             setError("Session expired or invalid key. Please try again.");
@@ -187,7 +206,9 @@ const CreativeStudio = () => {
       if (parts) {
         for (const part of parts) {
           if (part.inlineData) {
-            setEditedImage(`data:${part.inlineData.mimeType};base64,${part.inlineData.data}`);
+            const dataUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            setEditedImage(dataUrl);
+            addToGallery(dataUrl, 'edit');
             foundImage = true;
             break;
           }
@@ -208,259 +229,338 @@ const CreativeStudio = () => {
   return (
     <div className="h-full flex flex-col space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">Creative Studio</h2>
+        <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Creative Studio</h2>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">AI-powered tools for content creation</p>
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg w-fit">
-        <button
-          onClick={() => setActiveTab('research')}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${
-            activeTab === 'research' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          <Search className="w-4 h-4" />
-          Market Research
-        </button>
-        <button
-          onClick={() => setActiveTab('generate')}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${
-            activeTab === 'generate' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          <Sparkles className="w-4 h-4" />
-          Image Generator
-        </button>
-        <button
-          onClick={() => setActiveTab('edit')}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${
-            activeTab === 'edit' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          <ImageIcon className="w-4 h-4" />
-          Image Editor
-        </button>
-      </div>
-
-      {/* Content Area */}
-      <div className="flex-1 bg-white rounded-xl border border-gray-200 shadow-sm p-6 overflow-y-auto">
-        
-        {/* RESEARCH TAB */}
-        {activeTab === 'research' && (
-          <div className="max-w-3xl mx-auto space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                What do you want to research?
-              </label>
-              <div className="relative">
-                <textarea
-                  value={researchQuery}
-                  onChange={(e) => setResearchQuery(e.target.value)}
-                  placeholder="E.g., Trends for skincare UGC on TikTok in Q4 2024..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 h-24"
-                />
-                <button
-                  onClick={handleResearch}
-                  disabled={loading || !researchQuery.trim()}
-                  className="absolute bottom-3 right-3 px-4 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+      <div className="flex flex-col lg:flex-row gap-6 h-full overflow-hidden">
+          {/* Sidebar Navigation */}
+          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 h-fit lg:h-full flex flex-col overflow-hidden">
+              <div className="p-4 space-y-2">
+                 <button
+                    onClick={() => setActiveTab('research')}
+                    className={`w-full px-4 py-3 text-sm font-medium rounded-lg transition-colors flex items-center gap-3 ${
+                        activeTab === 'research' 
+                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300' 
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}
                 >
-                  {loading ? <Loader className="w-4 h-4 animate-spin" /> : 'Search'}
+                    <Search className="w-5 h-5" />
+                    Market Research
+                </button>
+                <button
+                    onClick={() => setActiveTab('generate')}
+                    className={`w-full px-4 py-3 text-sm font-medium rounded-lg transition-colors flex items-center gap-3 ${
+                        activeTab === 'generate' 
+                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300' 
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}
+                >
+                    <Sparkles className="w-5 h-5" />
+                    Image Generator
+                </button>
+                <button
+                    onClick={() => setActiveTab('edit')}
+                    className={`w-full px-4 py-3 text-sm font-medium rounded-lg transition-colors flex items-center gap-3 ${
+                        activeTab === 'edit' 
+                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300' 
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}
+                >
+                    <ImageIcon className="w-5 h-5" />
+                    Image Editor
                 </button>
               </div>
-            </div>
 
-            {error && (
-              <div className="p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-200">
-                {error}
+              <div className="mt-auto border-t border-gray-100 dark:border-gray-700 p-4">
+                 <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 flex items-center">
+                    <History className="w-4 h-4 mr-2" /> Recent Assets
+                 </h3>
+                 <div className="grid grid-cols-3 gap-2">
+                     {recentAssets.slice(0, 6).map(asset => (
+                         <div key={asset.id} className="aspect-square rounded-md overflow-hidden bg-gray-100 dark:bg-gray-700 cursor-pointer hover:opacity-80 transition-opacity">
+                             <img src={asset.url} alt="Asset" className="w-full h-full object-cover" />
+                         </div>
+                     ))}
+                 </div>
               </div>
-            )}
+          </div>
 
-            {researchResult && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900">Research Results</h3>
-                <div className="prose prose-sm max-w-none text-gray-700 bg-gray-50 p-6 rounded-lg border border-gray-100 whitespace-pre-wrap">
-                  {researchResult}
+          {/* Main Workspace */}
+          <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 overflow-y-auto">
+            
+            {/* RESEARCH TAB */}
+            {activeTab === 'research' && (
+              <div className="max-w-3xl mx-auto space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Market Intelligence</h3>
+                  <div className="relative">
+                    <textarea
+                      value={researchQuery}
+                      onChange={(e) => setResearchQuery(e.target.value)}
+                      placeholder="Ask about trends, competitor analysis, or content ideas..."
+                      className="w-full px-4 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 h-32 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                    />
+                    <div className="absolute bottom-3 right-3 flex gap-2">
+                         <button
+                            onClick={handleResearch}
+                            disabled={loading || !researchQuery.trim()}
+                            className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 flex items-center shadow-sm"
+                            >
+                            {loading ? <Loader className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                            Research
+                        </button>
+                    </div>
+                  </div>
                 </div>
 
-                {researchSources.length > 0 && (
-                  <div className="mt-4">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-2">Sources</h4>
-                    <div className="grid gap-2">
-                      {researchSources.map((chunk, idx) => (
-                         chunk.web ? (
-                            <a 
-                                key={idx} 
-                                href={chunk.web.uri} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="flex items-center text-sm text-indigo-600 hover:underline bg-gray-50 p-2 rounded"
-                            >
-                                <ExternalLink className="w-3 h-3 mr-2" />
-                                {chunk.web.title || chunk.web.uri}
-                            </a>
-                         ) : null
-                      ))}
+                {error && (
+                  <div className="p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-xl text-sm border border-red-200 dark:border-red-900/50">
+                    {error}
+                  </div>
+                )}
+
+                {researchResult && (
+                  <div className="space-y-4 animate-fadeIn">
+                    <div className="prose prose-sm max-w-none text-gray-700 dark:text-gray-300 bg-indigo-50 dark:bg-gray-900/50 p-6 rounded-xl border border-indigo-100 dark:border-gray-700 whitespace-pre-wrap">
+                      {researchResult}
                     </div>
+
+                    {researchSources.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Sources</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {researchSources.map((chunk, idx) => (
+                             chunk.web ? (
+                                <a 
+                                    key={idx} 
+                                    href={chunk.web.uri} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="flex items-center text-xs text-indigo-600 dark:text-indigo-400 hover:underline bg-gray-50 dark:bg-gray-700/50 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-600"
+                                >
+                                    <ExternalLink className="w-3 h-3 mr-1.5" />
+                                    {chunk.web.title || new URL(chunk.web.uri).hostname}
+                                </a>
+                             ) : null
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
-          </div>
-        )}
 
-        {/* GENERATOR TAB */}
-        {activeTab === 'generate' && (
-          <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-1 space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Prompt</label>
-                <textarea
-                  value={genPrompt}
-                  onChange={(e) => setGenPrompt(e.target.value)}
-                  placeholder="Describe the image you want to generate..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 h-32"
-                />
-              </div>
+            {/* GENERATOR TAB */}
+            {activeTab === 'generate' && (
+              <div className="max-w-5xl mx-auto h-full flex flex-col">
+                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
+                    
+                    {/* Controls */}
+                    <div className="lg:col-span-4 space-y-6 overflow-y-auto pr-2">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Prompt</label>
+                            <textarea
+                            value={genPrompt}
+                            onChange={(e) => setGenPrompt(e.target.value)}
+                            placeholder="Describe your vision..."
+                            className="w-full px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 h-32 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            />
+                        </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Aspect Ratio</label>
-                <select
-                  value={aspectRatio}
-                  onChange={(e) => setAspectRatio(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                >
-                  {ASPECT_RATIOS.map(r => <option key={r} value={r}>{r}</option>)}
-                </select>
-              </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Style Preset</label>
+                            <div className="grid grid-cols-2 gap-2">
+                                {STYLE_PRESETS.map(style => (
+                                    <button
+                                        key={style.id}
+                                        onClick={() => setSelectedStyle(selectedStyle === style.id ? '' : style.id)}
+                                        className={`px-3 py-2 text-xs border rounded-lg text-left transition-colors ${
+                                            selectedStyle === style.id 
+                                            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500' 
+                                            : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300 dark:text-gray-400'
+                                        }`}
+                                    >
+                                        {style.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Image Size</label>
-                <select
-                  value={imageSize}
-                  onChange={(e) => setImageSize(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
-                >
-                  {IMAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              
-              <div className="text-xs text-gray-500 bg-blue-50 p-3 rounded border border-blue-100">
-                <p className="flex items-start gap-2">
-                   <Key className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                   High-quality generation requires a paid API key selection.
-                </p>
-              </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Aspect Ratio</label>
+                                <select
+                                value={aspectRatio}
+                                onChange={(e) => setAspectRatio(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                >
+                                {ASPECT_RATIOS.map(r => <option key={r} value={r}>{r}</option>)}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Size</label>
+                                <select
+                                value={imageSize}
+                                onChange={(e) => setImageSize(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                >
+                                {IMAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
+                                </select>
+                            </div>
+                        </div>
 
-              <button
-                onClick={handleGenerate}
-                disabled={loading || !genPrompt.trim()}
-                className="w-full py-2.5 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
-              >
-                {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Generate Image'}
-              </button>
-            </div>
-
-            <div className="lg:col-span-2 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-center min-h-[400px]">
-              {loading ? (
-                <div className="text-center">
-                   <Loader className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-2" />
-                   <p className="text-gray-500">Generating high-quality asset...</p>
-                </div>
-              ) : generatedImage ? (
-                <div className="relative w-full h-full p-2 flex items-center justify-center">
-                    <img src={generatedImage} alt="Generated" className="max-w-full max-h-[600px] object-contain rounded shadow-lg" />
-                </div>
-              ) : error ? (
-                <div className="text-red-500 p-4 text-center max-w-sm">
-                    <p className="font-semibold mb-1">Generation Failed</p>
-                    <p className="text-sm">{error}</p>
-                    {error.includes("expired") && (
-                        <button onClick={() => (window as any).aistudio.openSelectKey()} className="mt-3 text-sm underline">
-                            Re-select API Key
-                        </button>
-                    )}
-                </div>
-              ) : (
-                <div className="text-gray-400 text-center">
-                  <ImageIcon className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                  <p>Enter a prompt and settings to generate</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* EDIT TAB */}
-        {activeTab === 'edit' && (
-          <div className="max-w-5xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Inputs */}
-                <div className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">1. Upload Source Image</label>
-                        <div className="flex items-center justify-center w-full">
-                            <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                                {sourceImage ? (
-                                    <img src={sourceImage} alt="Source" className="h-full w-full object-contain p-2" />
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                        <Upload className="w-8 h-8 mb-4 text-gray-500" />
-                                        <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Click to upload</span></p>
-                                        <p className="text-xs text-gray-500">PNG, JPG</p>
-                                    </div>
+                        <div className="pt-4">
+                             <button
+                                onClick={handleGenerate}
+                                disabled={loading || !genPrompt.trim()}
+                                className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center shadow-lg shadow-indigo-200 dark:shadow-none transition-all hover:scale-[1.02]"
+                            >
+                                {loading ? <Loader className="w-5 h-5 animate-spin" /> : (
+                                    <>
+                                        <Sparkles className="w-5 h-5 mr-2" />
+                                        Generate
+                                    </>
                                 )}
-                                <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
-                            </label>
+                            </button>
+                            <div className="mt-3 text-center">
+                                <span className="text-xs text-gray-400">Powered by Gemini Pro Vision</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">2. Edit Instruction</label>
-                        <textarea
-                            value={editPrompt}
-                            onChange={(e) => setEditPrompt(e.target.value)}
-                            placeholder="E.g., Add a retro filter, remove the background..."
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 h-24"
-                        />
+                    {/* Preview Area */}
+                    <div className="lg:col-span-8 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center min-h-[500px] relative overflow-hidden">
+                        {loading ? (
+                            <div className="text-center z-10">
+                               <div className="relative">
+                                   <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+                                   <Sparkles className="w-6 h-6 text-indigo-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+                               </div>
+                               <p className="text-gray-900 dark:text-white font-medium">Creating masterpiece...</p>
+                               <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">This may take a few seconds</p>
+                            </div>
+                        ) : generatedImage ? (
+                            <div className="relative w-full h-full p-4 flex items-center justify-center group">
+                                <img src={generatedImage} alt="Generated" className="max-w-full max-h-full object-contain rounded shadow-2xl" />
+                                <div className="absolute top-6 right-6 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button className="p-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-white rounded-full shadow-lg hover:bg-gray-50">
+                                        <Download className="w-5 h-5" />
+                                    </button>
+                                    <button className="p-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-white rounded-full shadow-lg hover:bg-gray-50">
+                                        <Plus className="w-5 h-5" />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="text-center max-w-sm px-6">
+                                <div className="w-20 h-20 bg-indigo-50 dark:bg-indigo-900/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <ImageIcon className="w-10 h-10 text-indigo-300 dark:text-indigo-500" />
+                                </div>
+                                <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-2">Ready to Create</h4>
+                                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                                    Enter a prompt, select a style, and watch your vision come to life. Try "Cinematic" for high-end results.
+                                </p>
+                            </div>
+                        )}
+                        
+                        {/* Background Pattern */}
+                        {!generatedImage && !loading && (
+                            <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none" 
+                                style={{
+                                    backgroundImage: `radial-gradient(#6366f1 1px, transparent 1px)`, 
+                                    backgroundSize: '24px 24px'
+                                }}>
+                            </div>
+                        )}
+                    </div>
+                 </div>
+              </div>
+            )}
+
+            {/* EDIT TAB */}
+            {activeTab === 'edit' && (
+              <div className="max-w-5xl mx-auto h-full">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+                    {/* Inputs */}
+                    <div className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">1. Upload Source Image</label>
+                            <div className="flex items-center justify-center w-full">
+                                <label className="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-xl cursor-pointer bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors">
+                                    {sourceImage ? (
+                                        <div className="relative w-full h-full group">
+                                            <img src={sourceImage} alt="Source" className="w-full h-full object-contain p-2" />
+                                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
+                                                <p className="text-white font-medium">Click to change</p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <Upload className="w-10 h-10 mb-4 text-gray-400" />
+                                            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400"><span className="font-semibold">Click to upload</span></p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">PNG, JPG up to 10MB</p>
+                                        </div>
+                                    )}
+                                    <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">2. Edit Instruction</label>
+                            <textarea
+                                value={editPrompt}
+                                onChange={(e) => setEditPrompt(e.target.value)}
+                                placeholder="E.g., Add a retro filter, remove the background, change the sky color..."
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 h-32 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            />
+                        </div>
+
+                        <button
+                            onClick={handleEdit}
+                            disabled={loading || !editPrompt.trim() || !sourceImage}
+                            className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center shadow-lg shadow-indigo-200 dark:shadow-none transition-all hover:scale-[1.02]"
+                        >
+                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Apply Edits'}
+                        </button>
+
+                        {error && (
+                            <div className="p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-xl text-sm border border-red-200 dark:border-red-900/50">
+                                {error}
+                            </div>
+                        )}
                     </div>
 
-                    <button
-                        onClick={handleEdit}
-                        disabled={loading || !editPrompt.trim() || !sourceImage}
-                        className="w-full py-2.5 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
-                    >
-                        {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Edit Image'}
-                    </button>
-
-                    {error && (
-                        <div className="p-3 bg-red-50 text-red-700 rounded text-sm border border-red-200">
-                            {error}
-                        </div>
-                    )}
+                    {/* Result */}
+                    <div className="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center min-h-[500px]">
+                        {loading ? (
+                             <div className="text-center">
+                                <Loader className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-2" />
+                                <p className="text-gray-500 dark:text-gray-400">Processing image...</p>
+                             </div>
+                        ) : editedImage ? (
+                            <div className="p-4 w-full h-full flex items-center justify-center relative">
+                                <img src={editedImage} alt="Edited" className="max-w-full max-h-full object-contain rounded shadow-2xl" />
+                                <button className="absolute top-6 right-6 p-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-white rounded-full shadow-lg hover:bg-gray-50">
+                                    <Download className="w-5 h-5" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="text-center">
+                                 <Sparkles className="w-12 h-12 mx-auto mb-2 opacity-20 text-indigo-300 dark:text-indigo-500" />
+                                 <p className="text-gray-400 dark:text-gray-500">Edited result will appear here</p>
+                            </div>
+                        )}
+                    </div>
                 </div>
+              </div>
+            )}
 
-                {/* Result */}
-                <div className="bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-center min-h-[400px]">
-                    {loading ? (
-                         <div className="text-center">
-                            <Loader className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-2" />
-                            <p className="text-gray-500">Editing image...</p>
-                         </div>
-                    ) : editedImage ? (
-                        <div className="p-2 w-full h-full flex items-center justify-center">
-                            <img src={editedImage} alt="Edited" className="max-w-full max-h-[600px] object-contain rounded shadow-lg" />
-                        </div>
-                    ) : (
-                        <div className="text-gray-400 text-center">
-                             <Sparkles className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                             <p>Edited result will appear here</p>
-                        </div>
-                    )}
-                </div>
-            </div>
           </div>
-        )}
-
       </div>
     </div>
   );
