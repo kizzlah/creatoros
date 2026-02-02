@@ -12,11 +12,7 @@ const INITIAL_STATE: AppState = {
         email: 'pr@glow.com', 
         website: 'glow.com', 
         status: BrandStatus.ACTIVE,
-        pointOfContact: {
-            name: 'Sarah Mitchell',
-            role: 'PR Director',
-            email: 'sarah@glow.com'
-        }
+        pointOfContact: { name: 'Sarah Mitchell', role: 'PR Director', email: 'sarah@glow.com' }
     },
     { 
         id: 'b2', 
@@ -25,11 +21,7 @@ const INITIAL_STATE: AppState = {
         email: 'partners@technova.io', 
         website: 'technova.io', 
         status: BrandStatus.PROSPECT,
-        pointOfContact: {
-            name: 'James Wu',
-            role: 'Partnerships Lead',
-            email: 'james.wu@technova.io'
-        }
+        pointOfContact: { name: 'James Wu', role: 'Partnerships Lead', email: 'james.wu@technova.io' }
     },
     { 
         id: 'b3', 
@@ -37,20 +29,75 @@ const INITIAL_STATE: AppState = {
         industry: 'Fitness', 
         email: 'hello@fitlife.co', 
         website: 'fitlife.co', 
+        status: BrandStatus.WARM_LEAD,
+        pointOfContact: { name: 'Mike Ross', role: 'Marketing Manager', email: 'mike@fitlife.co' }
+    },
+    { 
+        id: 'b4', 
+        name: 'BeanThere Coffee', 
+        industry: 'Food & Bev', 
+        email: 'collab@beanthere.com', 
+        website: 'beanthere.com', 
+        status: BrandStatus.ACTIVE,
+        pointOfContact: { name: 'Jessica Bean', role: 'Founder', email: 'jess@beanthere.com' }
+    },
+    { 
+        id: 'b5', 
+        name: 'Pixel Games', 
+        industry: 'Gaming', 
+        email: 'creators@pixelgames.gg', 
+        website: 'pixelgames.gg', 
+        status: BrandStatus.PAST_PARTNER,
+        pointOfContact: { name: 'Alex Gamer', role: 'Community Mgr', email: 'alex@pixelgames.gg' }
+    },
+    { 
+        id: 'b6', 
+        name: 'Urban Threads', 
+        industry: 'Fashion', 
+        email: 'style@urbanthreads.com', 
+        website: 'urbanthreads.com', 
         status: BrandStatus.WARM_LEAD 
     },
+    { 
+        id: 'b7', 
+        name: 'EcoHome', 
+        industry: 'Home', 
+        email: 'partners@ecohome.com', 
+        website: 'ecohome.com', 
+        status: BrandStatus.PROSPECT 
+    },
+    { 
+        id: 'b8', 
+        name: 'SaaSify', 
+        industry: 'Software', 
+        email: 'marketing@saasified.io', 
+        website: 'saasified.io', 
+        status: BrandStatus.PROSPECT 
+    }
   ],
   deals: [
-    { id: 'd1', brandId: 'b1', status: DealStatus.SIGNED, rate: 500, currency: 'USD', deliverables: [DeliverableType.TIKTOK, DeliverableType.REEL], followUpDate: '2023-11-15', createdAt: '2023-10-01' },
-    { id: 'd2', brandId: 'b2', status: DealStatus.CONTACTED, rate: 1200, currency: 'USD', deliverables: [DeliverableType.RAW_FOOTAGE], followUpDate: '2023-11-20', createdAt: '2023-10-25' },
-    { id: 'd3', brandId: 'b3', status: DealStatus.NEGOTIATING, rate: 350, currency: 'USD', deliverables: [DeliverableType.TIKTOK], followUpDate: '2023-11-18', createdAt: '2023-10-28' },
+    { id: 'd1', brandId: 'b1', status: DealStatus.SIGNED, rate: 1500, currency: 'USD', deliverables: [DeliverableType.TIKTOK, DeliverableType.REEL], followUpDate: '2023-11-15', createdAt: '2023-10-01' },
+    { id: 'd2', brandId: 'b2', status: DealStatus.CONTACTED, rate: 800, currency: 'USD', deliverables: [DeliverableType.RAW_FOOTAGE], followUpDate: '2023-11-25', createdAt: '2023-10-25' },
+    { id: 'd3', brandId: 'b3', status: DealStatus.NEGOTIATING, rate: 1200, currency: 'USD', deliverables: [DeliverableType.TIKTOK, DeliverableType.PHOTO], followUpDate: '2023-11-18', createdAt: '2023-10-28' },
+    { id: 'd4', brandId: 'b4', status: DealStatus.COMPLETED, rate: 500, currency: 'USD', deliverables: [DeliverableType.REEL], followUpDate: '2023-10-15', createdAt: '2023-09-15' },
+    { id: 'd5', brandId: 'b5', status: DealStatus.COMPLETED, rate: 2000, currency: 'USD', deliverables: [DeliverableType.TIKTOK, DeliverableType.REEL, DeliverableType.PHOTO], followUpDate: '2023-09-01', createdAt: '2023-08-01' },
+    { id: 'd6', brandId: 'b6', status: DealStatus.NEGOTIATING, rate: 950, currency: 'USD', deliverables: [DeliverableType.TIKTOK], followUpDate: '2023-11-22', createdAt: '2023-11-05' },
+    { id: 'd7', brandId: 'b7', status: DealStatus.CONTACTED, rate: 600, currency: 'USD', deliverables: [DeliverableType.RAW_FOOTAGE], followUpDate: '2023-11-28', createdAt: '2023-11-10' },
+    { id: 'd8', brandId: 'b1', status: DealStatus.SIGNED, rate: 1800, currency: 'USD', deliverables: [DeliverableType.TIKTOK], followUpDate: '2023-12-01', createdAt: '2023-11-12' } // Renewal
   ],
   projects: [
-    { id: 'p1', dealId: 'd1', stage: ProductionStage.FILMING, hookAndScript: 'Hook: Stop using soap! Use this cleanser instead.', postDate: '2023-11-30', updatedAt: '2023-11-01' }
+    { id: 'p1', dealId: 'd1', stage: ProductionStage.FILMING, hookAndScript: 'Hook: Stop using soap! Use this cleanser instead.\n\nScene 1: Bathroom sink, messy...', postDate: '2023-11-30', updatedAt: '2023-11-01' },
+    { id: 'p2', dealId: 'd4', stage: ProductionStage.POSTED, hookAndScript: 'Morning coffee routine ASMR.', postDate: '2023-10-20', assetLink: 'https://tiktok.com/@creator/video/1234', updatedAt: '2023-10-20' },
+    { id: 'p3', dealId: 'd5', stage: ProductionStage.POSTED, hookAndScript: 'Gameplay highlights with voiceover.', postDate: '2023-09-10', assetLink: 'https://tiktok.com/@creator/video/5678', updatedAt: '2023-09-10' },
+    { id: 'p4', dealId: 'd8', stage: ProductionStage.SCRIPTING, hookAndScript: 'Holiday Gift Guide Concept...', postDate: '2023-12-15', updatedAt: '2023-11-14' },
+    { id: 'p5', dealId: 'd3', stage: ProductionStage.BRAND_REVIEW, hookAndScript: 'Gym workout routine wearing the gear.', postDate: '2023-11-25', updatedAt: '2023-11-12' }
   ],
   templates: [
-    { id: 't1', name: 'Initial Pitch', subject: 'UGC Creator for {Brand Name}', body: 'Hi {Name},\n\nI love {Brand Name} and have an idea for a TikTok...', tags: ['Pitch', 'Cold'] },
-    { id: 't2', name: 'Follow Up #1', subject: 'Re: UGC Creator for {Brand Name}', body: 'Hi {Name},\n\nJust bumping this to the top of your inbox...', tags: ['Follow-up'] }
+    { id: 't1', name: 'Initial Pitch', subject: 'UGC Creator for {Brand Name}', body: 'Hi {Name},\n\nI love {Brand Name} and have an idea for a TikTok that could drive conversions...\n\nPortfolio: [Link]', tags: ['Pitch', 'Cold'] },
+    { id: 't2', name: 'Follow Up #1', subject: 'Re: UGC Creator for {Brand Name}', body: 'Hi {Name},\n\nJust bumping this to the top of your inbox in case you missed it!', tags: ['Follow-up'] },
+    { id: 't3', name: 'Contract Delivery', subject: 'Contract + Invoice for {Brand Name}', body: 'Hi {Name},\n\nAttached is the signed contract and invoice for the upcoming collaboration.\n\nBest,\n[Your Name]', tags: ['Admin'] },
+    { id: 't4', name: 'Content Delivery', subject: 'Drafts for Review: {Brand Name}', body: 'Hi {Name},\n\nHere are the watermarked drafts for your review:\n[Link]\n\nLet me know if you have any feedback!', tags: ['Production'] },
+    { id: 't5', name: 'Rate Sheet', subject: 'UGC Rates 2024', body: '1 TikTok: $300\n3 TikToks: $750\n5 TikToks: $1100\n\nRaw Footage +50%', tags: ['Rates'] }
   ]
 };
 

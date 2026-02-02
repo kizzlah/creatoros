@@ -45,11 +45,11 @@ const CalendarView = () => {
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">Calendar</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Calendar</h2>
         <div className="flex items-center gap-4">
-          <button onClick={prevMonth} className="p-2 hover:bg-gray-100 rounded-full"><ChevronLeft className="w-5 h-5" /></button>
-          <span className="text-lg font-medium w-32 text-center">{format(currentDate, 'MMMM yyyy')}</span>
-          <button onClick={nextMonth} className="p-2 hover:bg-gray-100 rounded-full"><ChevronRight className="w-5 h-5" /></button>
+          <button onClick={prevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700/50 rounded-full text-gray-600 dark:text-gray-300"><ChevronLeft className="w-5 h-5" /></button>
+          <span className="text-lg font-medium w-32 text-center text-gray-900 dark:text-white">{format(currentDate, 'MMMM yyyy')}</span>
+          <button onClick={nextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700/50 rounded-full text-gray-600 dark:text-gray-300"><ChevronRight className="w-5 h-5" /></button>
         </div>
       </div>
 

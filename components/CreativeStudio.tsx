@@ -1,12 +1,23 @@
+```javascript
 import React, { useState } from 'react';
 import { GoogleGenAI } from "@google/genai";
-import { Search, Sparkles, Image as ImageIcon, Upload, Loader, ExternalLink, Key } from 'lucide-react';
+import { Search, Sparkles, Image as ImageIcon, Upload, Loader, ExternalLink, Key, Grid, LayoutTemplate, History, Download, Plus } from 'lucide-react';
+import { useApp } from '../store';
 
 type StudioTab = 'research' | 'generate' | 'edit';
 
-const CreativeStudio = () => {
-  const [activeTab, setActiveTab] = useState<StudioTab>('research');
+const STYLE_PRESETS = [
+  { id: 'cinematic', name: 'Cinematic', prompt: 'Cinematic lighting, 8k resolution, highly detailed, photorealistic, depth of field' },
+  { id: 'studio', name: 'Studio Product', prompt: 'Professional product photography, studio lighting, clean background, commercial quality' },
+  { id: 'social', name: 'Social Media', prompt: 'Bright, vibrant, engaging, lifestyle photography, trending aesthetic' },
+  { id: 'neon', name: 'Neon Cyberpunk', prompt: 'Cyberpunk style, neon lights, night city, futuristic, high contrast' },
+  { id: 'minimal', name: 'Minimalist', prompt: 'Minimalist, clean lines, pastel colors, soft lighting, negative space' },
+];
 
+const CreativeStudio = () => {
+  const { projects } = useApp();
+  const [activeTab, setActiveTab] = useState<StudioTab>('generate');
+  
   // Common State
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
